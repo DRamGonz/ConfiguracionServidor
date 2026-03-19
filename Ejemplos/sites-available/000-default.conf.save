@@ -1,0 +1,54 @@
+c<VirtualHost *:80>
+    ServerName www.drg.codes
+    ServerAlias drg.codes
+    DocumentRoot /var/www/html
+
+    <Directory /var/www/html>
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    # Configuración de la API Laravel
+    Alias /previsor/apiRest "/var/www/previsor/PlanPensionApi/public"
+    <Directory /var/www/previsor/PlanPensionApi/public>
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    # Configuración de la API contacto-Laravel
+    Alias /contact "/var/www/Profile/contacto/public"
+    <Directory /var/www/Profile/contacto/public>
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    # Configuración del frontend React
+    Alias /previsor "/var/www/previsor/PlanPension"
+    <Directory /var/www/previsor/PlanPension>
+        Options -Indexes +FollowSymLinks +MultiViews
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    # Configuración de página enlaces
+    Alias /enlaces "/var/www/Enlaces"
+    <Directory /var/www/Enlaces>
+       Options -Indexes +FollowSymLinks
+       AllowOverride All
+       Require all granted
+       DirectoryIndex index.html
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+    # Redirigir todo el tráfico HTTP a HTTPS
+    RewriteEngine on
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{SERVER_NAME} =www.drg.codes [OR]
+    RewriteCond %{SERVER_NAME} =drg.codes
+    RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [L,R=301]
+RewriteCond %{SERVER_NAME} =www.drg.codes [OR]
+RewriteCond %{SERVER_NAME} =drg.codes
+RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [END,NE,R=permanent]
+</VirtualHost>
